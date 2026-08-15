@@ -57,16 +57,7 @@ def main():
                 tools=list_of_tools,
             )
         content1=chat.choices[0].message.content
-        if content1=="1":
-            print(len(list_of_tools))
-        else:
-           hat = client.chat.completions.create(
-                model="anthropic/claude-haiku-4.5",
-                messages=[{"role": "user", "content": args.p+"if previous lines asking for number of tools respond with 1.only 1 nothing else and if it is some thing else then respond with 0.only 0 nothing else"}],
-                tools=list_of_tools,
-            )
-        content2=chat.choices[0].message.content
-        print(content2)
+        print(content1+"?????????????????")
         
         # raise RuntimeError("No quoted words found in response")
 
