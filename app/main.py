@@ -1,6 +1,7 @@
 import argparse
 import os
 import sys
+import re
 
 from openai import OpenAI
 
@@ -42,10 +43,13 @@ def main():
         messages=[{"role": "user", "content": args.p}],
         tools=list_of_tools,
     )
-    reply_text = chat.choices[0].message.content
-    print(f"Reply: {reply_text}")
-    tool_calls = chat.choices[0].message.tool_calls
-    print(f"Tool calls: {tool_calls}")
+    text=chat.choices[0].message.content
+    quoted_words = re.findall(r"'([^']*)'", text)
+    print(f"Quoted words: {quoted_words}")
+    # reply_text = chat.choices[0].message.content
+    # print(f"Reply: {reply_text}")
+    # tool_calls = chat.choices[0].message.tool_calls
+    # print(f"Tool calls: {tool_calls}")
 
 
 
