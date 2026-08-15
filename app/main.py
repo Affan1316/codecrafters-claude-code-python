@@ -43,6 +43,7 @@ def main():
         messages=[{"role": "user", "content": args.p}],
         tools=list_of_tools,
     )
+    
     text=chat.choices[0].message.content
     try:
         result = re.findall(r'`([^`]+)`', text)[0]
@@ -50,7 +51,16 @@ def main():
             content = file.read()
         print(content)
     except IndexError:
-        print(len(list_of_tools))
+        if "number of tools" in text.lower():
+            print(len(list_of_tools))
+        else:
+            chat2 = client.chat.completions.create(
+                        model="anthropic/claude-haiku-4.5",
+                        messages=[{"role": "user", "content": text}],
+                        tools=list_of_tools,
+                    )
+            text2 = chat2.choices[0].message.content
+            print(text2)
         # raise RuntimeError("No quoted words found in response")
 
     # print(f"Quoted words: {result}")
