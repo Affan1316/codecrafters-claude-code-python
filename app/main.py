@@ -57,7 +57,10 @@ def main():
                 tools=list_of_tools,
             )
         content1=chat.choices[0].message.content
-        print(content1)
+        if content1=="I don't know number of tools":
+            print(len(list_of_tools))
+        else:
+            print(content1)
         
         # raise RuntimeError("No quoted words found in response")
 
