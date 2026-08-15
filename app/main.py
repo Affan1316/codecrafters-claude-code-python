@@ -53,11 +53,11 @@ def main():
     except IndexError:
         chat = client.chat.completions.create(
                 model="anthropic/claude-haiku-4.5",
-                messages=[{"role": "user", "content": args.p+"if previous lines asking for number of tools respond with 1.only 1 nothing else and if it is some thing else then respond with 0.only 0 nothing else"}],
+                messages=[{"role": "user", "content": args.p+"[disclaimer:if you asked about number of tools and dont know the number of tools, please say 'I don't know number of tools' instead of making up an answer.and if asked some thing else and you know the answer the do answer.]"}],
                 tools=list_of_tools,
             )
         content1=chat.choices[0].message.content
-        print(content1+"?????????????????")
+        print(content1)
         
         # raise RuntimeError("No quoted words found in response")
 
