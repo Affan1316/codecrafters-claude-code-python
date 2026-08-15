@@ -44,8 +44,8 @@ def main():
         tools=list_of_tools,
     )
     text=chat.choices[0].message.content
-    quoted_words = re.findall(r"'([^']*)'", text)
-    print(f"Quoted words: {quoted_words}")
+    result = re.findall(r'`([^`]+)`', text)[0]
+    print(f"Quoted words: {result}")
     # reply_text = chat.choices[0].message.content
     # print(f"Reply: {reply_text}")
     # tool_calls = chat.choices[0].message.tool_calls
