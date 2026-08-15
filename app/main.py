@@ -12,24 +12,25 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("-p", required=True)
     args = p.parse_args()
-    list_of_tools = [
-        {
-            "type": "function",
-            "function": {
-                "name": "Read",
-                "description": "Read and return the contents of a file",
-                "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "file_path": {
-                            "type": "string",
-                            "description": "The path to the file to read",
-                        }
+    read_tool={
+                "type": "function",
+                "function": {
+                    "name": "Read",
+                    "description": "Read and return the contents of a file",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "file_path": {
+                                "type": "string",
+                                "description": "The path to the file to read",
+                            }
+                        },
+                        "required": ["file_path"],
                     },
-                    "required": ["file_path"],
                 },
             },
-        },
+    list_of_tools = [
+        read_tool
     ]
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
@@ -41,15 +42,12 @@ def main():
         messages=[{"role": "user", "content": args.p}],
         tools=list_of_tools,
     )
-    tool_call=chat.choices[0].message.tool_calls[0]
-    function_name=tool_call.function.name
-    function_args=tool_call.function.arguments
-    if function_name == "Read":
-        tool_args = function_args.get("file_path")
-        print(f"Reading file: {tool_args}")
-        with open(tool_args, "r", encoding="utf-8") as file:
-            content = file.read()
-        print(content)
+    reply_text = chat.choices[0].message.content
+    print(f"Reply: {reply_text}")
+    tool_calls = chat.choices[0].message.tool_calls
+    print(f"Tool calls: {tool_calls}")
+
+
 
     # print(f"Function name: {function_name}")
     # print(f"Tool arguments: {function_args}")
