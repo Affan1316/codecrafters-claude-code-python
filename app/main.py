@@ -45,7 +45,12 @@ def main():
     )
     text=chat.choices[0].message.content
     result = re.findall(r'`([^`]+)`', text)[0]
-    print(f"Quoted words: {result}")
+
+    # print(f"Quoted words: {result}")
+
+    with open(result, 'r', encoding='utf-8') as file:
+     content = file.read()
+    print(content)
     # reply_text = chat.choices[0].message.content
     # print(f"Reply: {reply_text}")
     # tool_calls = chat.choices[0].message.tool_calls
