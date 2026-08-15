@@ -62,20 +62,6 @@ def main():
         else:
             print(content1)
         
-        # raise RuntimeError("No quoted words found in response")
-
-    # print(f"Quoted words: {result}")
-
-    
-    # reply_text = chat.choices[0].message.content
-    # print(f"Reply: {reply_text}")
-    # tool_calls = chat.choices[0].message.tool_calls
-    # print(f"Tool calls: {tool_calls}")
-
-
-
-    # print(f"Function name: {function_name}")
-    # print(f"Tool arguments: {function_args}")
 
 
     if not chat.choices or len(chat.choices) == 0:
