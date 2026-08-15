@@ -51,7 +51,8 @@ def main():
             content = file.read()
         print(content)
     except IndexError:
-        if "number of tools" in text.lower():
+        lowered_text = text.lower()
+        if "number" in lowered_text and "tools" in lowered_text:    
             print(len(list_of_tools))
         
         # raise RuntimeError("No quoted words found in response")
