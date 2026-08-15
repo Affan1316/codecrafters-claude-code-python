@@ -41,15 +41,28 @@ def main():
         messages=[{"role": "user", "content": args.p}],
         tools=list_of_tools,
     )
+    tool_call=chat.choices[0].message.tool_calls[0]
+    function_name=tool_call.function.name
+    function_args=tool_call.function.arguments
+    if function_name == "Read":
+        tool_args = function_args.get("file_path")
+        print(f"Reading file: {tool_args}")
+        with open(tool_args, "r", encoding="utf-8") as file:
+            content = file.read()
+        print(content)
+
+    # print(f"Function name: {function_name}")
+    # print(f"Tool arguments: {function_args}")
+
 
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
-    print("Logs from your program will appear here!", file=sys.stderr)
+    # print("Logs from your program will appear here!", file=sys.stderr)
 
     # TODO: Uncomment the following line to pass the first stage
-    print(chat.choices[0].message.content)
+    # print(chat.choices[0].message.content)
 
 
 if __name__ == "__main__":
