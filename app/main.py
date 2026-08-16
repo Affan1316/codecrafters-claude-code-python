@@ -85,7 +85,7 @@ def main():
         tool_call_list = response.tool_calls
         if tool_call_list:
             print(text)
-            exit
+            exit()
             
         for tool_call in tool_call_list:
             result = read(text)
