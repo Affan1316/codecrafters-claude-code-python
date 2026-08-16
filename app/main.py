@@ -65,7 +65,7 @@ def main():
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
-    messages = []
+    messages = ([])
     result=""
     while True:
         messages = ([{"role": "user", "content": args.p}],)
