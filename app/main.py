@@ -44,11 +44,11 @@ def main():
     messages=[
         {
             "role": "system",
-            "content": "You are a helpful assistant that can read files from the local file system.",
+            "content": "You are a helpful assistant that can read files from the local file system. Use the Read tool to read files and return their contents.",
         },
         {
             "role": "user",
-            "content": f"Read the contents of the file at {args.p}",
+            "content": f"{args.p}",
         },
     ]
     while True:
