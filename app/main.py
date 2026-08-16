@@ -80,7 +80,9 @@ def main():
         if response.tool_calls is not None and len(response.tool_calls) > 0:
             print("result from tool call:", result)
             messages.append({"role": "tool", "tool_call_id": response.tool_calls[0].id, "content": result})
-        
+        else:
+            print("exit because no tool call found in response")
+            exit()
 
         # text = chat.choices[0].message.content
         # messages.append({"role": "user", "content": text})
