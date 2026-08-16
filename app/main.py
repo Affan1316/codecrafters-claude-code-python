@@ -89,6 +89,7 @@ Do NOT attempt to generate or guess the contents - always use the Read tool.""",
 
             with open(tool_arguments_needed_to_be_passed_file_path, "r") as f:
                 file_contents = f.read()
+            print(file_contents)    
             messages.append(
                 {
                     "role": "tool",
