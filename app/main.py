@@ -65,11 +65,11 @@ Do NOT attempt to generate or guess the contents - always use the Read tool.""",
         user_readable_content_reponse_from_LLM = reponse_from_LLM.content
 
         if not tool_calls_pending:
-            print("No tool calls pending, printing the response from LLM...")
+            # print("No tool calls pending, printing the response from LLM...")
             print(user_readable_content_reponse_from_LLM)
             return
         else:
-            print("Need to call tool, calling tool now...")
+            # print("Need to call tool, calling tool now...")
             tool_function_info = tool_calls_pending[0].function
             tool_name_needed_to_be_called = tool_function_info.name
             tool_arguments_needed_to_be_passed = json.loads(
