@@ -77,7 +77,9 @@ def main():
         response = chat.choices[0].message
         text = response.content
         result = read(text)
-        messages.append({"role": "tool", "tool_call_id": response.tool_calls[0].id, "content": result})
+        if response.tool_calls is not None and len(response.tool_calls) > 0:
+            print("result from tool call:", result)
+            messages.append({"role": "tool", "tool_call_id": response.tool_calls[0].id, "content": result})
         
 
         # text = chat.choices[0].message.content
