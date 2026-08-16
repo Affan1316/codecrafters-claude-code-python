@@ -2,6 +2,7 @@ import argparse
 import os
 import sys
 import re
+import json
 
 from openai import OpenAI
 
@@ -34,25 +35,29 @@ def main():
     )
     list_of_tools = [read_tool]
     
-    SYSTEM_PROMPT = "\n\nInstructions: If asked about the number of tools and you don't know, respond with 'I don't know number of tools' instead of guessing. For other questions you can answer, provide the answer. If asked to read a file, respond only with the filename and extension (e.g., README.md)."
+    SYSTEM_PROMPT = "\n\nInstructions: If asked about the number of tools and you don't know, respond with 'I don't know number of tools' instead of guessing. For other questions you can answer, provide the answer. When asked to read a file, use the Read tool with the filename."
     UNKNOWN_TOOLS_RESPONSE = "I don't know number of tools"
 
-    def process_response(model_response: str) -> tuple[str, str] | tuple[int, str]:
-        """Process model response: extract file content or return answer."""
-        try:
-            # Try to extract filename from backticks
-            # filename = re.findall(r"`([^`]+)`", model_response)[0]
-            filename=model_response.strip()
-            with open(filename, "r", encoding="utf-8") as file:
-                print(f"Reading file: {filename}", file=sys.stderr)
-                file_content = file.read()
-            return (file_content, "tool")
-        except (IndexError, FileNotFoundError, OSError):
-            print(f"File not found or error reading file: {model_response}", file=sys.stderr)
-            # No file reference found or file error - return direct answer
-            if model_response == UNKNOWN_TOOLS_RESPONSE:
-                return (len(list_of_tools), "not tool")
-            return (model_response, "not tool")
+    def process_response(chat_response) -> tuple[str, str] | tuple[int, str]:
+        """Process model response: handle tool calls or text responses."""
+        message = chat_response.choices[0].message
+        
+        # Check if model called a tool
+        if message.tool_calls:
+            tool_call = message.tool_calls[0]
+            file_path = tool_call.function.arguments.get("file_path") or json.loads(tool_call.function.arguments).get("file_path")
+            try:
+                with open(file_path, "r", encoding="utf-8") as file:
+                    file_content = file.read()
+                return (file_content, "tool")
+            except (FileNotFoundError, OSError) as e:
+                return (f"Error reading {file_path}: {str(e)}", "not tool")
+        
+        # Otherwise return text response
+        text_response = message.content
+        if text_response == UNKNOWN_TOOLS_RESPONSE:
+            return (len(list_of_tools), "not tool")
+        return (text_response, "not tool")
 
     def read(text: str) -> tuple[str, str] | tuple[int, str]:
         """Query the model and process the response."""
@@ -66,8 +71,7 @@ def main():
             ],
             tools=list_of_tools,
         )
-        model_response = chat.choices[0].message.content
-        return process_response(model_response)
+        return process_response(chat)
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
 
