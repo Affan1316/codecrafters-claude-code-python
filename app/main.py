@@ -35,16 +35,15 @@ def main():
     )
     list_of_tools = [read_tool]
 
-    
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
-    messages=[
+    messages = [
         {
             "role": "system",
-            "content": "You are a helpful assistant that can read files from the local file system. Use the Read tool to read files and return their contents.",
+            "content": "You are a helpful assistant. Use the Read tool to read files when needed. If the user asks about a file, read the file before answering.",
         },
         {
             "role": "user",
@@ -57,20 +56,24 @@ def main():
             messages=messages,
             tools=list_of_tools,
         )
-        reponse_from_LLM=chat.choices[0].message
-        tool_calls_pending=reponse_from_LLM.tool_calls
-        user_readable_content_reponse_from_LLM=reponse_from_LLM.content;
-        if  not tool_calls_pending:
+        reponse_from_LLM = chat.choices[0].message
+        tool_calls_pending = reponse_from_LLM.tool_calls
+        user_readable_content_reponse_from_LLM = reponse_from_LLM.content
+        if not tool_calls_pending:
             print("No tool calls pending, printing the response from LLM...")
             print(user_readable_content_reponse_from_LLM)
             return
         else:
             print("Need to call tool, calling tool now...")
-            tool_function_info=tool_calls_pending[0].function    
-            tool_name_needed_to_be_called=tool_function_info.name
-            tool_arguments_needed_to_be_passed=json.loads(tool_function_info.arguments)
-            tool_arguments_needed_to_be_passed_file_path=tool_arguments_needed_to_be_passed["file_path"]
-            tool_call_id=tool_calls_pending[0].id
+            tool_function_info = tool_calls_pending[0].function
+            tool_name_needed_to_be_called = tool_function_info.name
+            tool_arguments_needed_to_be_passed = json.loads(
+                tool_function_info.arguments
+            )
+            tool_arguments_needed_to_be_passed_file_path = (
+                tool_arguments_needed_to_be_passed["file_path"]
+            )
+            tool_call_id = tool_calls_pending[0].id
             with open(tool_arguments_needed_to_be_passed_file_path, "r") as f:
                 file_contents = f.read()
             messages.append(
@@ -79,15 +82,9 @@ def main():
                     "name": tool_name_needed_to_be_called,
                     "content": file_contents,
                     "tool_call_id": tool_call_id,
-                }   ) 
+                }
+            )
 
-
-        
-
-
-       
-
-   
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     # print("Logs from your program will appear here!", file=sys.stderr)
 
