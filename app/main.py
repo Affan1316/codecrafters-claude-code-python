@@ -89,6 +89,7 @@ def main():
             
         for tool_call in tool_call_list:
             result = read(text)
+            print("result from tool call:", result)
             messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": result})
         print(result)    
 
