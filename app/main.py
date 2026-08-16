@@ -60,7 +60,7 @@ def main():
         reponse_from_LLM=chat.choices[0].message
         tool_calls_pending=reponse_from_LLM.tool_calls
         user_readable_content_reponse_from_LLM=reponse_from_LLM.content;
-        if  tool_calls_pending:
+        if  not tool_calls_pending:
             print("No tool calls pending, printing the response from LLM...")
             print(user_readable_content_reponse_from_LLM)
             return
