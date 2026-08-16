@@ -83,7 +83,7 @@ def main():
         # messages.append({"role": "user", "content": text})
         # response = chat.choices[0]
         tool_call_list = response.tool_calls
-        if tool_call_list:
+        if tool_call_list is not None:
             print(text)
             print("didint exit an continue to next iteration of while loop")
         else:
