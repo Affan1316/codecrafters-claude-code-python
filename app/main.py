@@ -87,7 +87,7 @@ def main():
             print(text)
             print("didint exit an continue to next iteration of while loop")
         else:
-            print(text)
+            print("exit because no tool call found in response")
             exit()
 
         for tool_call in tool_call_list:
