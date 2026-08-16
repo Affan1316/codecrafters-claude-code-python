@@ -85,10 +85,11 @@ def main():
         tool_call_list = response.tool_calls
         if tool_call_list:
             print(text)
-            exit()
+            print("didint exit an continue to next iteration of while loop")
         else:
             print(text)
-            print("didint exit an continue to next iteration of while loop")    
+            exit()
+
         for tool_call in tool_call_list:
             result = read(text)
             print("result from tool call:", result)
