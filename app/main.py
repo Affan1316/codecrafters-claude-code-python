@@ -33,33 +33,39 @@ def main():
         },
     )
     list_of_tools = [read_tool]
+    
+    SYSTEM_PROMPT = "\n\nInstructions: If asked about the number of tools and you don't know, respond with 'I don't know number of tools' instead of guessing. For other questions you can answer, provide the answer. If asked to read a file, respond only with the filename and extension (e.g., README.md)."
+    UNKNOWN_TOOLS_RESPONSE = "I don't know number of tools"
 
-    def read(text :str ) -> tuple[str, str] | tuple[int, str]:
-            try:
-                result = re.findall(r"`([^`]+)`", text)[0]
-                with open(result, "r", encoding="utf-8") as file:
-                    content = file.read()
-                # print(content)
-                return (content, "tool")
-            except IndexError:
-                chat = client.chat.completions.create(
-                    model="anthropic/claude-haiku-4.5",
-                    messages=[
-                        {
-                            "role": "user",
-                            "content": args.p
-                            + "[disclaimer:if you asked about number of tools and dont know the number of tools, please say 'I don't know number of tools' instead of making up an answer.and if asked some thing else and you know the answer the do answer.]",
-                        }
-                    ],
-                    tools=list_of_tools,
-                )
-                content1 = chat.choices[0].message.content
-                if content1 == "I don't know number of tools":
-                    # print(len(list_of_tools))
-                    return (len(list_of_tools), "not tool")
-                else:
-                    # print(content1)
-                    return (content1, "not tool")
+    def process_response(model_response: str) -> tuple[str, str] | tuple[int, str]:
+        """Process model response: extract file content or return answer."""
+        try:
+            # Try to extract filename from backticks
+            # filename = re.findall(r"`([^`]+)`", model_response)[0]
+            filename=model_response.strip()
+            with open(filename, "r", encoding="utf-8") as file:
+                file_content = file.read()
+            return (file_content, "tool")
+        except (IndexError, FileNotFoundError, OSError):
+            # No file reference found or file error - return direct answer
+            if model_response == UNKNOWN_TOOLS_RESPONSE:
+                return (len(list_of_tools), "not tool")
+            return (model_response, "not tool")
+
+    def read(text: str) -> tuple[str, str] | tuple[int, str]:
+        """Query the model and process the response."""
+        chat = client.chat.completions.create(
+            model="anthropic/claude-haiku-4.5",
+            messages=[
+                {
+                    "role": "user",
+                    "content": args.p + SYSTEM_PROMPT,
+                }
+            ],
+            tools=list_of_tools,
+        )
+        model_response = chat.choices[0].message.content
+        return process_response(model_response)
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
 
