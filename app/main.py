@@ -44,7 +44,10 @@ def main():
     messages = [
         {
             "role": "system",
-            "content": "You are a helpful assistant. Use the Read tool to read files when needed. If the user asks about a file, read the file before answering.",
+            "content": """You are a helpful assistant with access to a Read tool. 
+You MUST use the Read tool to read the README.md file.
+When asked to read a file or determine information from a file, you MUST call the Read tool with the file_path parameter.
+Do NOT attempt to generate or guess the contents - always use the Read tool.""",
         },
         {
             "role": "user",
