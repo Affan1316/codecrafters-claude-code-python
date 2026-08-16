@@ -44,9 +44,11 @@ def main():
             # filename = re.findall(r"`([^`]+)`", model_response)[0]
             filename=model_response.strip()
             with open(filename, "r", encoding="utf-8") as file:
+                print(f"Reading file: {filename}", file=sys.stderr)
                 file_content = file.read()
             return (file_content, "tool")
         except (IndexError, FileNotFoundError, OSError):
+            print(f"File not found or error reading file: {model_response}", file=sys.stderr)
             # No file reference found or file error - return direct answer
             if model_response == UNKNOWN_TOOLS_RESPONSE:
                 return (len(list_of_tools), "not tool")
