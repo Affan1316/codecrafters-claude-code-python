@@ -75,7 +75,7 @@ def main():
     result=""
     messages = [{"role": "user", "content": args.p}]
     while True:
-        print("messages:", messages)
+        # print("messages:", messages)
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
             messages=messages,
