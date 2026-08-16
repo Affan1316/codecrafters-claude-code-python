@@ -39,7 +39,7 @@ def main():
                 result = re.findall(r"`([^`]+)`", text)[0]
                 with open(result, "r", encoding="utf-8") as file:
                     content = file.read()
-                print(content)
+                # print(content)
                 return (content, "tool")
             except IndexError:
                 chat = client.chat.completions.create(
@@ -55,10 +55,10 @@ def main():
                 )
                 content1 = chat.choices[0].message.content
                 if content1 == "I don't know number of tools":
-                    print(len(list_of_tools))
+                    # print(len(list_of_tools))
                     return (len(list_of_tools), "not tool")
                 else:
-                    print(content1)
+                    # print(content1)
                     return (content1, "not tool")
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
