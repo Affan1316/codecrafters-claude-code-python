@@ -34,13 +34,13 @@ def main():
     )
     list_of_tools = [read_tool]
 
-    def read(text :str ) -> str | int:
+    def read(text :str ) -> tuple[str, str] | tuple[int, str]:
             try:
                 result = re.findall(r"`([^`]+)`", text)[0]
                 with open(result, "r", encoding="utf-8") as file:
                     content = file.read()
                 print(content)
-                return content
+                return (content, "tool")
             except IndexError:
                 chat = client.chat.completions.create(
                     model="anthropic/claude-haiku-4.5",
@@ -56,10 +56,10 @@ def main():
                 content1 = chat.choices[0].message.content
                 if content1 == "I don't know number of tools":
                     print(len(list_of_tools))
-                    return len(list_of_tools)
+                    return (len(list_of_tools), "not tool")
                 else:
                     print(content1)
-                    return content1
+                    return (content1, "not tool")
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
 
@@ -67,8 +67,9 @@ def main():
 
     messages = []
     result=""
+    messages = [{"role": "user", "content": args.p}]
     while True:
-        messages = [{"role": "user", "content": args.p}]
+        print("messages:", messages)
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
             messages=messages,
@@ -76,13 +77,12 @@ def main():
         )
         response = chat.choices[0].message
         text = response.content
-        result = read(text)
-        if response.tool_calls is not None and len(response.tool_calls) > 0:
-            print(result)
-            messages.append({"role": "tool", "tool_call_id": response.tool_calls[0].id, "content": result})
+        result, result_type = read(text)
+        if result_type == "tool":
+            messages.append({"role": "tool", "tool_call_id":"", "content": result})
         else:
-            # print("exit because no tool call found in response")
-            exit()
+            print(result)
+            exit()    
 
         # text = chat.choices[0].message.content
         # messages.append({"role": "user", "content": text})
