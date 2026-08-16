@@ -69,11 +69,13 @@ def main():
             tool_arguments_needed_to_be_passed=json.loads(tool_function_info.arguments)
             tool_arguments_needed_to_be_passed_file_path=tool_arguments_needed_to_be_passed["file_path"]
             tool_call_id=tool_calls_pending[0].id
+            with open(tool_arguments_needed_to_be_passed_file_path, "r") as f:
+                file_contents = f.read()
             messages.append(
                 {
                     "role": "tool",
                     "name": tool_name_needed_to_be_called,
-                    "content": f"Read the contents of the file at {tool_arguments_needed_to_be_passed_file_path}",
+                    "content": file_contents,
                     "tool_call_id": tool_call_id,
                 }   ) 
 
