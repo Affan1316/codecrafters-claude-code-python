@@ -1,7 +1,6 @@
 import argparse
 import json
 import os
-from pyexpat.errors import messages
 import sys
 import re
 
@@ -59,6 +58,7 @@ Do NOT attempt to generate or guess the contents - always use the Read tool.""",
             model="anthropic/claude-haiku-4.5",
             messages=messages,
             tools=list_of_tools,
+            tool_choice="auto",
         )
         reponse_from_LLM = chat.choices[0].message
         tool_calls_pending = reponse_from_LLM.tool_calls
