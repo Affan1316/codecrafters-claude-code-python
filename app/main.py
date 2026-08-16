@@ -88,7 +88,7 @@ def main():
             print("result from tool call:", result)
             messages.append({"role": "tool", "tool_call_id":"", "content": result})
         else:
-            # print(result)
+            print(result)
             exit()    
 
         # text = chat.choices[0].message.content
