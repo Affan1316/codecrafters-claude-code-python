@@ -79,6 +79,7 @@ def main():
         text = response.content
         result, result_type = read(text)
         if result_type == "tool":
+            print("result from tool call:", result)
             messages.append({"role": "tool", "tool_call_id":"", "content": result})
         else:
             # print(result)
