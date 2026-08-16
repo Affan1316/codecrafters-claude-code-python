@@ -65,10 +65,10 @@ def main():
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
-    messages = ([])
+    messages = []
     result=""
     while True:
-        messages = ([{"role": "user", "content": args.p}],)
+        messages = [{"role": "user", "content": args.p}]
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
             messages=messages,
