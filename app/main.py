@@ -76,26 +76,29 @@ def main():
         )
         response = chat.choices[0].message
         text = response.content
-
+        result = read(text)
+        messages.append({"role": "tool", "tool_call_id": response.tool_calls[0].id, "content": result})
         
 
         # text = chat.choices[0].message.content
         # messages.append({"role": "user", "content": text})
         # response = chat.choices[0]
-        tool_call_list = response.tool_calls
-        if tool_call_list is not None:
-            print(text)
-            print("didint exit an continue to next iteration of while loop")
-        else:
-            print("exit because no tool call found in response")
-            exit()
 
-        for tool_call in tool_call_list:
-            result = read(text)
-            print("result from tool call:", result)
-            messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": result})
-        print(result)    
+        # 111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+        # tool_call_list = response.tool_calls
+        # if tool_call_list is not None:
+        #     print(text)
+        #     print("didint exit an continue to next iteration of while loop")
+        # else:
+        #     print("exit because no tool call found in response")
+        #     exit()
 
+        # for tool_call in tool_call_list:
+        #     result = read(text)
+        #     print("result from tool call:", result)
+        #     messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": result})
+        # print(result)    
+# 11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
     # if not chat.choices or len(chat.choices) == 0:
     #     raise RuntimeError("no choices in response")
 
