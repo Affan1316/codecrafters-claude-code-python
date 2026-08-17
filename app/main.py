@@ -63,10 +63,10 @@ Do NOT attempt to generate or guess the contents - always use the Read tool.""",
         reponse_from_LLM = chat.choices[0].message
         tool_calls_pending = reponse_from_LLM.tool_calls
         user_readable_content_reponse_from_LLM = reponse_from_LLM.content
-
+        print(user_readable_content_reponse_from_LLM)
         if not tool_calls_pending:
             # print("No tool calls pending, printing the response from LLM...")
-            print(user_readable_content_reponse_from_LLM)
+            
             return
         else:
             # print("Need to call tool, calling tool now...")
@@ -86,7 +86,7 @@ Do NOT attempt to generate or guess the contents - always use the Read tool.""",
                     "tool_calls": tool_calls_pending,
                 }
             )
-
+            print(messages)
             with open(tool_arguments_needed_to_be_passed_file_path, "r") as f:
                 file_contents = f.read()
             print(file_contents)    
@@ -98,6 +98,7 @@ Do NOT attempt to generate or guess the contents - always use the Read tool.""",
                     "tool_call_id": tool_call_id,
                 }
             )
+            print(messages)
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     # print("Logs from your program will appear here!", file=sys.stderr)
