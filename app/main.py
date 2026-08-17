@@ -143,9 +143,7 @@ Do NOT attempt to generate or guess the contents - always use the Read tool.""",
             tool_arguments_needed_to_be_passed = json.loads(
                 tool_function_info.arguments
             )
-            tool_arguments_needed_to_be_passed_file_path = (
-                tool_arguments_needed_to_be_passed["file_path"]
-            )
+            
 
             tool_call_id = tool_calls_pending[0].id
             messages.append(
@@ -157,6 +155,9 @@ Do NOT attempt to generate or guess the contents - always use the Read tool.""",
             )
             # print(f"Messages: {messages}")
             if tool_name_needed_to_be_called == "Read":
+                tool_arguments_needed_to_be_passed_file_path = (
+                                tool_arguments_needed_to_be_passed["file_path"]
+                            )
                 try:
                     with open(tool_arguments_needed_to_be_passed_file_path, "r") as f:
                         file_contents = f.read()
@@ -168,6 +169,9 @@ Do NOT attempt to generate or guess the contents - always use the Read tool.""",
                 tool_arguments_needed_to_be_passed_command = tool_arguments_needed_to_be_passed["command"]
                 file_contents = execute_shell_command(tool_arguments_needed_to_be_passed_command)        
             else:
+                tool_arguments_needed_to_be_passed_file_path = (
+                                tool_arguments_needed_to_be_passed["file_path"]
+                            )
                 tool_arguments_needed_to_be_passed_content = (
                     tool_arguments_needed_to_be_passed["content"]
                 )
