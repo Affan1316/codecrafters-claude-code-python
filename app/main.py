@@ -14,25 +14,24 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("-p", required=True)
     args = p.parse_args()
-    read_tool = (
-        {
-            "type": "function",
-            "function": {
-                "name": "Read",
-                "description": "Read and return the contents of a file",
-                "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "file_path": {
-                            "type": "string",
-                            "description": "The path to the file to read",
-                        }
-                    },
-                    "required": ["file_path"],
+    read_tool = {
+        "type": "function",
+        "function": {
+            "name": "Read",
+            "description": "Read and return the contents of a file",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "file_path": {
+                        "type": "string",
+                        "description": "The path to the file to read",
+                    }
                 },
+                "required": ["file_path"],
             },
         },
-    )
+    }
+
     list_of_tools = [read_tool]
 
     if not API_KEY:
@@ -66,7 +65,7 @@ Do NOT attempt to generate or guess the contents - always use the Read tool.""",
         print(user_readable_content_reponse_from_LLM)
         if not tool_calls_pending:
             # print("No tool calls pending, printing the response from LLM...")
-            
+
             return
         else:
             # print("Need to call tool, calling tool now...")
@@ -89,7 +88,7 @@ Do NOT attempt to generate or guess the contents - always use the Read tool.""",
             print(messages)
             with open(tool_arguments_needed_to_be_passed_file_path, "r") as f:
                 file_contents = f.read()
-            print(file_contents)    
+            print(file_contents)
             messages.append(
                 {
                     "role": "tool",
