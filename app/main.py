@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import subprocess
 import sys
 import re
 
@@ -52,6 +53,24 @@ def main():
             },
         },
     }
+    bash_tool = {
+        "type": "function",
+        "function": {
+            "name": "Bash",
+            "description": "Execute a shell command",
+            "parameters": {
+                "type": "object",
+                "required": ["command"],
+                "properties": {
+                    "command": {
+                        "type": "string",
+                        "description": "The command to execute",
+                    }
+                },
+            },
+        },
+    }
+
     def write_to_file(file_path: str, content: str) -> None:
         try:
             # 'w' mode creates the file if missing, or overwrites it if it exists
@@ -60,7 +79,28 @@ def main():
             print("File written successfully.")
         except IOError as e:
             print(f"An error occurred: {e}")
-    list_of_tools = [read_tool, write_tool]
+    def execute_shell_command(command: str) -> str:
+        try:
+            # Run command securely through the system shell
+            result = subprocess.run(
+                command,
+                shell=True,
+                capture_output=True,
+                text=True,
+                check=True,  # Raises CalledProcessError if the command fails (exit code != 0)
+            )
+
+            # Return stdout if successful (or a success message if stdout is empty)
+            return result.stdout if result.stdout else "Command executed successfully."
+
+        except subprocess.CalledProcessError as e:
+            # Capture and return stderr alongside the error message on failure
+            return f"Error: Command failed with exit code {e.returncode}.\nDetails: {e.stderr}"
+        except Exception as e:
+            # Capture system-level issues (like missing binaries)
+            return f"System Error: {str(e)}"        
+
+    list_of_tools = [read_tool, write_tool, bash_tool]
 
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
@@ -106,7 +146,7 @@ Do NOT attempt to generate or guess the contents - always use the Read tool.""",
             tool_arguments_needed_to_be_passed_file_path = (
                 tool_arguments_needed_to_be_passed["file_path"]
             )
-            
+
             tool_call_id = tool_calls_pending[0].id
             messages.append(
                 {
@@ -116,7 +156,7 @@ Do NOT attempt to generate or guess the contents - always use the Read tool.""",
                 }
             )
             # print(f"Messages: {messages}")
-            if (tool_name_needed_to_be_called == "Read"):
+            if tool_name_needed_to_be_called == "Read":
                 try:
                     with open(tool_arguments_needed_to_be_passed_file_path, "r") as f:
                         file_contents = f.read()
@@ -124,11 +164,17 @@ Do NOT attempt to generate or guess the contents - always use the Read tool.""",
                     print("File not found.")
                 except IOError as e:
                     print(f"An error occurred while reading the file: {e}")
+            elif tool_name_needed_to_be_called == "Bash":
+                tool_arguments_needed_to_be_passed_command = tool_arguments_needed_to_be_passed["command"]
+                file_contents = execute_shell_command(tool_arguments_needed_to_be_passed_command)        
             else:
                 tool_arguments_needed_to_be_passed_content = (
-                                            tool_arguments_needed_to_be_passed["content"]
-                                        )
-                write_to_file(tool_arguments_needed_to_be_passed_file_path,tool_arguments_needed_to_be_passed_content)
+                    tool_arguments_needed_to_be_passed["content"]
+                )
+                write_to_file(
+                    tool_arguments_needed_to_be_passed_file_path,
+                    tool_arguments_needed_to_be_passed_content,
+                )
 
             # print(f"File contents: {file_contents}")
             messages.append(
