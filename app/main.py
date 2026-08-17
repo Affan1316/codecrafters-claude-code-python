@@ -52,6 +52,7 @@ Do NOT attempt to generate or guess the contents - always use the Read tool.""",
             "content": f"{args.p}",
         },
     ]
+    print(messages)
     while True:
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
