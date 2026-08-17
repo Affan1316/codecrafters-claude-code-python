@@ -31,8 +31,36 @@ def main():
             },
         },
     }
-
-    list_of_tools = [read_tool]
+    write_tool = {
+        "type": "function",
+        "function": {
+            "name": "Write",
+            "description": "Write content to a file",
+            "parameters": {
+                "type": "object",
+                "required": ["file_path", "content"],
+                "properties": {
+                    "file_path": {
+                        "type": "string",
+                        "description": "The path of the file to write to",
+                    },
+                    "content": {
+                        "type": "string",
+                        "description": "The content to write to the file",
+                    },
+                },
+            },
+        },
+    }
+    def write_to_file(file_path: str, content: str) -> None:
+        try:
+            # 'w' mode creates the file if missing, or overwrites it if it exists
+            with open(file_path, "w", encoding="utf-8") as file:
+                file.write(content)
+            print("File written successfully.")
+        except IOError as e:
+            print(f"An error occurred: {e}")
+    list_of_tools = [read_tool, write_tool]
 
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
@@ -42,8 +70,8 @@ def main():
     messages = [
         {
             "role": "system",
-            "content": """You are a helpful assistant with access to a Read tool. 
-You MUST use the Read tool to read the README.md file.
+            "content": """You are a helpful assistant with access to both Read and Write tools.
+You MUST use the Read tool to read files and the Write tool to write to files.
 When asked to read a file or determine information from a file, you MUST call the Read tool with the file_path parameter.
 Do NOT attempt to generate or guess the contents - always use the Read tool.""",
         },
@@ -78,6 +106,7 @@ Do NOT attempt to generate or guess the contents - always use the Read tool.""",
             tool_arguments_needed_to_be_passed_file_path = (
                 tool_arguments_needed_to_be_passed["file_path"]
             )
+            
             tool_call_id = tool_calls_pending[0].id
             messages.append(
                 {
@@ -87,8 +116,20 @@ Do NOT attempt to generate or guess the contents - always use the Read tool.""",
                 }
             )
             # print(f"Messages: {messages}")
-            with open(tool_arguments_needed_to_be_passed_file_path, "r") as f:
-                file_contents = f.read()
+            if (tool_name_needed_to_be_called == "Read"):
+                try:
+                    with open(tool_arguments_needed_to_be_passed_file_path, "r") as f:
+                        file_contents = f.read()
+                except FileNotFoundError:
+                    print("File not found.")
+                except IOError as e:
+                    print(f"An error occurred while reading the file: {e}")
+            else:
+                tool_arguments_needed_to_be_passed_content = (
+                                            tool_arguments_needed_to_be_passed["content"]
+                                        )
+                write_to_file(tool_arguments_needed_to_be_passed_file_path,tool_arguments_needed_to_be_passed_content)
+
             # print(f"File contents: {file_contents}")
             messages.append(
                 {
